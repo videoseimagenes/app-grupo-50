@@ -1,24 +1,25 @@
 # NEXO Performance · Grupo 50
 
-Registro de evaluaciones físicas y consulta del historial de deportistas.
+NEXO permite registrar pruebas físicas y consultar los resultados anteriores. El seguimiento reúne los intentos de cada día y compara el mejor de dos evaluaciones del mismo deportista, con la misma versión del protocolo, métrica y lado. En flexibilidad cuenta la mayor distancia y en velocidad cuenta el menor tiempo.
+
+## Aplicación
+
+- [Página de la aplicación](index.html).
+- [Configuración de la conexión del aula](assets/config.mjs). Si se dejan estos campos vacíos, la página abre con ejemplos ficticios y guarda los nuevos intentos en ese navegador.
+- [Preparación y ensayo de la fase 2](docs/fase-2.md).
 
 ## Modelo y base de datos
 
-- [Modelo E-C definitivo](docs/modelo-er.png): seis entidades y 28 atributos propios.
+- [Modelo en el formato del Editor E-R](docs/modelo-er.json).
+- [Modelo E-C en imagen](docs/modelo-er.png). Incluye seis entidades y 28 atributos propios.
 - [Revisión del modelo](docs/revision-modelo-ec.md).
-- [Proyecto, conexión pública y reglas para ChatGPT](CHATGPT.md).
+- [Proyecto y reglas para ChatGPT](CHATGPT.md).
 - [Instrucciones para ChatGPT/Codex](AGENTS.md).
-- [001: tablas, reglas y reconocimiento de la estructura existente](supabase/migraciones/001_tablas.sql).
-- [002: RLS y permisos mínimos del servidor](supabase/migraciones/002_seguridad.sql).
-- [Explicación fácil de tablas, claves y permisos](docs/guia-tablas-y-seguridad.md).
-- [Las 30 comprobaciones del SQL](docs/verificacion-sql.md).
-- [Aplicación y comprobación en Supabase](docs/aplicacion-supabase.md).
+- [001 · Tablas y reglas de integridad](supabase/migraciones/001_tablas.sql).
+- [002 · Seguridad y permisos del servidor](supabase/migraciones/002_seguridad.sql).
+- [003 · Datos y permisos exclusivos del proyecto de aula](supabase/demo/003_aula.sql).
+- [Explicación de tablas, claves y permisos](docs/guia-tablas-y-seguridad.md).
+- [Comprobaciones del SQL inicial](docs/verificacion-sql.md).
+- [Aplicación y comprobación en el proyecto original de Supabase](docs/aplicacion-supabase.md).
 
-**Fase 2, paso 3: aplicado y verificado el 31/10/2026.** Se reutilizó el
-proyecto gratuito existente en Europa. Las migraciones conservaron las seis
-tablas, sus datos y sus reglas, y limitaron al servidor a los permisos que
-necesita. El asesor de seguridad devolvió cero avisos.
-
-La app continúa en una vista previa privada de ChatGPT Sites. Este repositorio
-contiene el modelo, la documentación y el SQL aplicado; todavía no contiene
-toda la implementación ni una publicación en Cloudflare Pages.
+Las dos primeras migraciones se verificaron en el proyecto original el 31 de octubre de 2026. La edición de aula usa el mismo esquema y sus propios datos ficticios.

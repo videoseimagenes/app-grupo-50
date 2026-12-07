@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Registra pruebas físicas y compara el progreso con el mismo protocolo.">
+  <title>NEXO Performance | Evolución deportiva</title>
+  <link rel="stylesheet" href="./assets/estilos.css">
+  <script type="module" src="./assets/app.mjs"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href="./" aria-label="Inicio de NEXO Performance">
+        <span class="brand-icon" aria-hidden="true">N</span>
+        <span>NEXO <strong>Performance</strong></span>
+      </a>
+      <span class="source" id="fuente" role="status">Cargando datos de demostración…</span>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="hero">
+      <div>
+        <h1>Seguimiento deportivo</h1>
+        <p>Registra tus pruebas físicas y compara resultados obtenidos con las mismas instrucciones.</p>
+      </div>
+      <button id="abrir-registro" type="button" class="primary" disabled>Registrar evaluación</button>
+    </div>
+
+    <p id="aviso" class="notice" role="status" hidden></p>
+
+    <section class="panel filters" aria-label="Filtros de resultados">
+      <label>Deportista <select id="deportista"></select></label>
+      <label>Prueba <select id="test"></select></label>
+      <label>Versión del protocolo <select id="protocolo"></select></label>
+      <label>Métrica <select id="metrica"></select></label>
+      <label>Lado <select id="lado"></select></label>
+    </section>
+
+    <div class="overview">
+      <section class="panel result" aria-labelledby="titulo-resultado">
+        <h2 id="titulo-resultado">Último resultado</h2>
+        <p class="number" id="ultimo">—</p>
+        <p class="detail" id="detalle-ultimo">Selecciona una serie para ver sus resultados.</p>
+      </section>
+      <section class="panel result" aria-labelledby="titulo-anterior">
+        <h2 id="titulo-anterior">Resultado anterior</h2>
+        <p class="number" id="anterior">—</p>
+        <p class="detail" id="detalle-anterior"></p>
+      </section>
+      <section class="panel result change" aria-labelledby="titulo-cambio">
+        <h2 id="titulo-cambio">Cambio</h2>
+        <p class="number" id="cambio">—</p>
+        <p class="detail" id="detalle-cambio"></p>
+      </section>
+    </div>
+
+    <div class="contents">
+      <section class="panel history" aria-labelledby="titulo-historial">
+        <div class="section-title">
+          <div>
+            <h2 id="titulo-historial">Historial de evaluaciones</h2>
+            <p id="criterio">Cada fila reúne los intentos guardados el día de una evaluación.</p>
+          </div>
+          <button type="button" id="recargar" class="secondary" hidden>Actualizar</button>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th scope="col">Día de la prueba</th><th scope="col">Intentos</th><th scope="col" id="cabecera-resultado">Resultado</th></tr></thead>
+            <tbody id="filas"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel protocol" aria-labelledby="titulo-protocolo">
+        <h2 id="titulo-protocolo">Protocolo de la prueba</h2>
+        <dl>
+          <div><dt>Capacidad física</dt><dd id="capacidad">—</dd></div>
+          <div><dt>Instrucciones</dt><dd id="instrucciones">—</dd></div>
+          <div><dt>Fuente</dt><dd id="referencia">—</dd></div>
+        </dl>
+      </section>
+    </div>
+  </main>
+
+  <footer class="page footer">
+    <span>NEXO Performance · Grupo 50</span>
+    <button id="cuenta" class="link-button" type="button" hidden>Acceso del equipo</button>
+  </footer>
+
+  <dialog id="registro" aria-labelledby="titulo-registro">
+    <form id="form-registro">
+      <h2 id="titulo-registro">Registrar evaluación</h2>
+      <p class="muted" id="serie-registro"></p>
+      <label>Día de la prueba <input id="fecha" name="fecha" type="date" required></label>
+      <fieldset id="intentos"><legend>Resultados de esta evaluación</legend><div id="entradas"></div></fieldset>
+      <button id="otro-intento" type="button" class="secondary">Añadir intento</button>
+      <p id="mensaje-registro" class="message" role="status" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" class="secondary" data-close>Cancelar</button>
+        <button type="submit" class="primary" id="guardar">Guardar evaluación</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="sesion" aria-labelledby="titulo-sesion">
+    <form id="form-sesion">
+      <h2 id="titulo-sesion">Acceso del equipo</h2>
+      <p class="muted">Usa tu cuenta de la demostración para guardar evaluaciones ficticias en Supabase.</p>
+      <label>Correo <input name="email" type="email" autocomplete="username" required></label>
+      <label>Contraseña <input name="password" type="password" autocomplete="current-password" required></label>
+      <p id="mensaje-sesion" class="message" role="status" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" class="secondary" data-close>Cancelar</button>
+        <button type="submit" class="primary" id="entrar">Entrar</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
