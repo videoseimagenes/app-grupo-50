@@ -1,0 +1,248 @@
+{
+  "entidades": [
+    {
+      "id": "e1",
+      "nombre": "DEPORTISTA",
+      "atributos": [
+        "id_deportista",
+        "alias",
+        "fecha_alta",
+        "activo"
+      ],
+      "clave": [
+        "id_deportista"
+      ],
+      "x": 185,
+      "y": 110,
+      "foranea": []
+    },
+    {
+      "id": "e2",
+      "nombre": "TEST",
+      "atributos": [
+        "id_test",
+        "nombre",
+        "capacidad_principal",
+        "admite_registro"
+      ],
+      "clave": [
+        "id_test"
+      ],
+      "x": 855,
+      "y": 110,
+      "foranea": []
+    },
+    {
+      "id": "e3",
+      "nombre": "PROTOCOLO",
+      "atributos": [
+        "id_protocolo",
+        "version",
+        "instrucciones",
+        "referencia_fuente",
+        "estado",
+        "id_test"
+      ],
+      "clave": [
+        "id_protocolo"
+      ],
+      "x": 855,
+      "y": 400,
+      "foranea": [
+        "id_test"
+      ]
+    },
+    {
+      "id": "e4",
+      "nombre": "EVALUACION",
+      "atributos": [
+        "id_evaluacion",
+        "fecha_creacion",
+        "fecha_realizacion",
+        "estado",
+        "id_deportista",
+        "id_protocolo"
+      ],
+      "clave": [
+        "id_evaluacion"
+      ],
+      "x": 185,
+      "y": 400,
+      "foranea": [
+        "id_deportista",
+        "id_protocolo"
+      ]
+    },
+    {
+      "id": "e5",
+      "nombre": "METRICA",
+      "atributos": [
+        "id_metrica",
+        "nombre",
+        "unidad",
+        "tipo_valor",
+        "obligatoria",
+        "sentido_mejora",
+        "id_protocolo"
+      ],
+      "clave": [
+        "id_metrica"
+      ],
+      "x": 855,
+      "y": 690,
+      "foranea": [
+        "id_protocolo"
+      ]
+    },
+    {
+      "id": "e6",
+      "nombre": "MEDICION",
+      "atributos": [
+        "id_medicion",
+        "valor",
+        "numero_intento",
+        "lado",
+        "origen",
+        "id_evaluacion",
+        "id_metrica"
+      ],
+      "clave": [
+        "id_medicion"
+      ],
+      "x": 185,
+      "y": 690,
+      "foranea": [
+        "id_evaluacion",
+        "id_metrica"
+      ]
+    }
+  ],
+  "correspondencias": [
+    {
+      "id": "r1",
+      "nombre": "TIENE ASIGNADA",
+      "atributos": [],
+      "x": 185,
+      "y": 255,
+      "conexiones": [
+        {
+          "entidad": "e1",
+          "cardinalidad": "1",
+          "obligatoria": false
+        },
+        {
+          "entidad": "e4",
+          "cardinalidad": "N",
+          "obligatoria": true
+        }
+      ],
+      "clave": [],
+      "foranea": []
+    },
+    {
+      "id": "r2",
+      "nombre": "TIENE VERSIONES",
+      "atributos": [],
+      "x": 855,
+      "y": 255,
+      "conexiones": [
+        {
+          "entidad": "e2",
+          "cardinalidad": "1",
+          "obligatoria": true
+        },
+        {
+          "entidad": "e3",
+          "cardinalidad": "N",
+          "obligatoria": true
+        }
+      ],
+      "clave": [],
+      "foranea": []
+    },
+    {
+      "id": "r3",
+      "nombre": "SE REALIZA SEGÚN",
+      "atributos": [],
+      "x": 520,
+      "y": 400,
+      "conexiones": [
+        {
+          "entidad": "e3",
+          "cardinalidad": "1",
+          "obligatoria": false
+        },
+        {
+          "entidad": "e4",
+          "cardinalidad": "N",
+          "obligatoria": true
+        }
+      ],
+      "clave": [],
+      "foranea": []
+    },
+    {
+      "id": "r4",
+      "nombre": "DEFINE",
+      "atributos": [],
+      "x": 855,
+      "y": 545,
+      "conexiones": [
+        {
+          "entidad": "e3",
+          "cardinalidad": "1",
+          "obligatoria": true
+        },
+        {
+          "entidad": "e5",
+          "cardinalidad": "N",
+          "obligatoria": true
+        }
+      ],
+      "clave": [],
+      "foranea": []
+    },
+    {
+      "id": "r5",
+      "nombre": "PRODUCE",
+      "atributos": [],
+      "x": 185,
+      "y": 545,
+      "conexiones": [
+        {
+          "entidad": "e4",
+          "cardinalidad": "1",
+          "obligatoria": true
+        },
+        {
+          "entidad": "e6",
+          "cardinalidad": "N",
+          "obligatoria": true
+        }
+      ],
+      "clave": [],
+      "foranea": []
+    },
+    {
+      "id": "r6",
+      "nombre": "EXPRESA",
+      "atributos": [],
+      "x": 520,
+      "y": 690,
+      "conexiones": [
+        {
+          "entidad": "e5",
+          "cardinalidad": "1",
+          "obligatoria": false
+        },
+        {
+          "entidad": "e6",
+          "cardinalidad": "N",
+          "obligatoria": true
+        }
+      ],
+      "clave": [],
+      "foranea": []
+    }
+  ]
+}
