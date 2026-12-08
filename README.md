@@ -4,12 +4,14 @@ NEXO permite registrar pruebas físicas y consultar los resultados anteriores. E
 
 ## Aplicación
 
-- [Página de la aplicación](index.html).
+- [NEXO Performance en Cloudflare Pages](https://app-grupo-50.pages.dev/).
+- [Código de la aplicación](index.html).
 - [Configuración de la conexión del aula](assets/config.mjs). Si se dejan estos campos vacíos, la página abre con ejemplos ficticios y guarda los nuevos intentos en ese navegador.
 - [Preparación y ensayo de la fase 2](docs/fase-2.md).
 
 ## Modelo y base de datos
 
+- [Diagrama de las tablas del proyecto de aula en Supabase](https://supabase.com/dashboard/project/xuiychvitpvfiiuesggq/database/schemas).
 - [Modelo en el formato del Editor E-R](docs/modelo-er.json).
 - [Modelo E-C en imagen](docs/modelo-er.png). Incluye seis entidades y 28 atributos propios.
 - [Revisión del modelo](docs/revision-modelo-ec.md).
