@@ -1,6 +1,7 @@
 import { validarPeticionEc } from './ec-contract.mjs';
 import { comparar, lados } from './progreso.mjs';
-import { configurado, cargarLocal, guardarLocal, leerSupabase, iniciarSesion, registrarSupabase } from './repositorio.mjs';
+import { configurado, cargarLocal, guardarLocal, leerSupabase, iniciarSesion, registrarSupabase, registrarTurnoSupabase } from './repositorio.mjs';
+import { iniciarVistaPlanificador } from './vista-planificador.mjs';
 
 const $ = (id) => document.getElementById(id);
 const controles = Object.fromEntries(['deportista', 'test', 'protocolo', 'metrica', 'lado'].map((id) => [id, $(id)]));
@@ -12,7 +13,7 @@ let datos = cargarLocal();
 let remoto = false;
 let token = '';
 let contexto;
-let idRegistro;
+let registroActual;
 let guardando = false;
 let entrando = false;
 
@@ -55,6 +56,7 @@ function actualizar() {
   $('recargar').hidden = !remoto;
   $('cuenta').hidden = !remoto;
   $('cuenta').textContent = token ? 'Cerrar sesión' : 'Acceso del equipo';
+  vistaPlanificador.actualizarAcceso();
 
   ponerResumen(resumen, metrica);
 }
@@ -99,10 +101,10 @@ function anadirIntento() {
   const paso = contenedor.childElementCount + 1;
   if (paso > maxIntentos) return;
   const label = document.createElement('label');
-  label.textContent = `Intento ${paso} (${contexto.metrica.unidad})`;
+  label.textContent = `Intento ${paso} (${registroActual.metrica.unidad})`;
   const input = document.createElement('input');
   input.type = 'number';
-  input.step = contexto.metrica.tipo_valor === 'entero' ? '1' : 'any';
+  input.step = registroActual.metrica.tipo_valor === 'entero' ? '1' : 'any';
   input.name = 'valor';
   input.min = '-1000000';
   input.max = '1000000';
@@ -113,13 +115,13 @@ function anadirIntento() {
   if (paso > 1) input.focus();
 }
 
-function abrirRegistro() {
+function abrirRegistro(serie, turno) {
   if (remoto && !token) {
     $('cuenta').click();
     return;
   }
-  const { deportista, test, protocolo, metrica, lado } = contexto;
-  idRegistro = `aula-eva-${crypto.randomUUID()}`;
+  const { deportista, test, protocolo, metrica, lado } = serie;
+  registroActual = { ...serie, turno, idRegistro: `aula-eva-${turno?.id_turno ?? crypto.randomUUID()}` };
   $('serie-registro').textContent = `${deportista.alias} · ${test.nombre} · Versión ${protocolo.version} · ${metrica.nombre} · ${lados[lado]}`;
   $('fecha').max = fechaHoy.format(new Date());
   $('fecha').value = $('fecha').max;
@@ -129,19 +131,35 @@ function abrirRegistro() {
   $('registro').showModal();
 }
 
+function abrirResultadoPlanificado(plan, turno, alGuardar) {
+  const participacion = plan.participacion.find((p) => p.id_participacion === turno.id_participacion);
+  const estacion = plan.estacion.find((e) => e.id_estacion === turno.id_estacion);
+  const deportista = datos.deportista.find((d) => d.id_deportista === participacion?.id_deportista);
+  const protocolo = datos.protocolo.find((p) => p.id_protocolo === estacion?.id_protocolo);
+  const test = datos.test.find((t) => t.id_test === protocolo?.id_test);
+  const metricas = datos.metrica.filter((m) => m.id_protocolo === protocolo?.id_protocolo && m.obligatoria);
+  if (!deportista?.activo || !test?.admite_registro || protocolo?.estado !== 'vigente' || metricas.length !== 1) {
+    throw new Error('El deportista o el protocolo de este turno ya no está disponible.');
+  }
+  abrirRegistro({ deportista, test, protocolo, metrica: metricas[0], lado: 'no_aplica' }, {
+    id_sesion: plan.sesion.id_sesion, revision: plan.sesion.revision, id_turno: turno.id_turno, alGuardar,
+  });
+}
+
 async function guardar(event) {
   event.preventDefault();
   if (guardando) return;
   const form = new FormData(event.currentTarget);
   const fecha = form.get('fecha');
   const valores = form.getAll('valor').map(Number);
+  const { idRegistro, deportista, protocolo, metrica, lado, turno } = registroActual;
   const evaluacion = {
-    id_evaluacion: idRegistro, id_deportista: contexto.deportista.id_deportista, id_protocolo: contexto.protocolo.id_protocolo,
+    id_evaluacion: idRegistro, id_deportista: deportista.id_deportista, id_protocolo: protocolo.id_protocolo,
     fecha_creacion: new Date().toISOString(), fecha_realizacion: `${fecha}T12:00:00Z`, estado: 'completada',
   };
   const mediciones = valores.map((valor, index) => ({
-    id_medicion: `${idRegistro}-m${index + 1}`, id_evaluacion: idRegistro, id_metrica: contexto.metrica.id_metrica,
-    valor, numero_intento: index + 1, lado: contexto.lado, origen: 'manual',
+    id_medicion: `${idRegistro}-m${index + 1}`, id_evaluacion: idRegistro, id_metrica: metrica.id_metrica,
+    valor, numero_intento: index + 1, lado, origen: 'manual',
   }));
   const peticion = { accion: 'crear_evaluacion', datos: { evaluacion, mediciones, completar: true } };
   if (!validarPeticionEc(peticion) || valores.length > maxIntentos || fecha > $('fecha').max) {
@@ -153,7 +171,8 @@ async function guardar(event) {
   $('guardar').disabled = true;
   mensaje('mensaje-registro', '');
   try {
-    if (remoto) await registrarSupabase(evaluacion, mediciones, token);
+    if (turno) turno.alGuardar(await registrarTurnoSupabase(turno, evaluacion, mediciones, token));
+    else if (remoto) await registrarSupabase(evaluacion, mediciones, token);
     else {
       const local = cargarLocal();
       datos = guardarLocal({ ...local, evaluacion: [...local.evaluacion, evaluacion], medicion: [...local.medicion, ...mediciones] });
@@ -166,8 +185,9 @@ async function guardar(event) {
       actualizar();
       mensaje('aviso', 'Evaluación guardada en este navegador.');
     }
-  } catch {
-    mensaje('mensaje-registro', remoto ? 'Supabase no confirmó el guardado. Reintenta o comprueba el historial.' : 'El navegador no ha permitido guardar la evaluación.');
+  } catch (error) {
+    mensaje('mensaje-registro', error.code === '40001' ? 'La sesión cambió. Vuelve a abrir la sesión guardada.' :
+      remoto ? 'Supabase no confirmó el guardado. Reintenta o comprueba el historial.' : 'El navegador no ha permitido guardar la evaluación.');
   } finally {
     guardando = false;
     $('guardar').disabled = false;
@@ -217,6 +237,11 @@ async function entrar(event) {
   }
 }
 
+const vistaPlanificador = iniciarVistaPlanificador({
+  datos: () => datos, conectado: () => remoto, token: () => token,
+  acceder: abrirSesion, abrirResultado: abrirResultadoPlanificado,
+});
+
 for (const control of Object.values(controles)) control.addEventListener('change', actualizar);
 for (const id of ['registro', 'sesion']) {
   const dialogo = $(id);
@@ -227,7 +252,7 @@ for (const id of ['registro', 'sesion']) {
 $('sesion').addEventListener('close', () => $('form-sesion').reset());
 $('cuenta').addEventListener('click', abrirSesion);
 $('form-sesion').addEventListener('submit', entrar);
-$('abrir-registro').addEventListener('click', abrirRegistro);
+$('abrir-registro').addEventListener('click', () => abrirRegistro(contexto));
 $('otro-intento').addEventListener('click', anadirIntento);
 $('form-registro').addEventListener('submit', guardar);
 $('recargar').addEventListener('click', async () => { if (await recargar()) mensaje('aviso', ''); });

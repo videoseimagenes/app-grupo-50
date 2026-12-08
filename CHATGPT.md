@@ -7,6 +7,9 @@ de cada deportista. Se elige una prueba y la versión de sus instrucciones y se
 guardan los resultados de los distintos intentos. Así sabemos quién hizo la
 prueba, qué instrucciones siguió y qué obtuvo.
 
+El planificador reparte los turnos de una clase y recalcula los pendientes
+cuando cambia el tiempo, la asistencia, el personal o el material.
+
 ## Integrantes
 
 - Pablo Martínez Ferro.
@@ -19,19 +22,15 @@ La asignación de los roles A, B y C no está confirmada en este repositorio.
 
 | Parte | Situación actual |
 | --- | --- |
-| Modelo | Canva; copia definitiva en `docs/modelo-er.png`. |
-| Datos de evaluación | PostgreSQL en Supabase: seis tablas del modelo. |
-| Interfaz académica | HTML, CSS y JavaScript dentro de la app de ChatGPT Sites. |
-| Servidor | API privada de Sites y una función de Supabase que limita las operaciones disponibles. |
-| Identificación | La app comprueba la identidad de ChatGPT del propietario en el servidor. No equivale a iniciar sesión con Supabase Auth. |
-| Código de la app | Proyecto existente de ChatGPT Sites, con proceso de compilación. Este repositorio contiene por ahora documentación y la propuesta SQL; no contiene todavía toda la app. |
-| Publicación | Vista previa privada de ChatGPT Sites. |
+| Modelo | `docs/modelo-er.json` es el archivo del Editor E-R. `docs/modelo-er.png` muestra el diseño original de las evaluaciones. |
+| Datos de aula | PostgreSQL en el proyecto `app-grupo-50` de Supabase. Los ejemplos públicos son ficticios. |
+| Interfaz académica | `index.html`, CSS y JavaScript sin compilación. |
+| Acceso del equipo | Supabase Auth y permiso `nexo_aula_editor` para guardar en el aula. |
+| Publicación | Cloudflare Pages despliega la rama `main` en `https://app-grupo-50.pages.dev/`. |
 
-La ruta de la guía propone HTML/CSS/JS sin compilación, `supabase-js` desde CDN y
-Cloudflare Pages. Es una alternativa pendiente de decidir e implementar.
-Preparar el SQL no migra la app a Cloudflare ni activa acceso público a sus
-datos. Si se adopta esa ruta, habrá que definir antes el servidor o el sistema
-de autenticación que autorizará cada operación.
+El historial consulta Supabase con la clave publicable. La simulación del
+planificador se calcula en el navegador. Su guardado requiere el SQL 004
+en el proyecto de aula y una cuenta autorizada.
 
 ## Modelo de datos aprobado
 
@@ -59,7 +58,12 @@ Un formulario vacío es un borrador en pantalla. La evaluación se guarda junto
 con su primera medición. Los protocolos utilizados conservan sus instrucciones
 y métricas; un cambio de procedimiento requiere otra versión.
 
-## Fase 2: SQL preparado, aprobado y aplicado
+La ampliación añade Sesión, Participación, Estación y Turno. Cada turno indica
+a quién le toca y en qué estación. Al guardar el resultado, la correspondencia
+opcional uno a uno se guarda en la tabla `turno_evaluacion`. El archivo
+`supabase/demo/004_planificador_sesiones.sql` define las cinco tablas nuevas.
+
+## Migraciones verificadas en el proyecto original
 
 - `supabase/migraciones/001_tablas.sql`: esquema, restricciones, validaciones
   y operaciones conjuntas. Si las tablas ya existen, verifica su estructura
@@ -100,12 +104,14 @@ aplicación de las migraciones no obtiene ni utiliza una clave de ese rol. Ese f
 debe explicarse como una diferencia respecto a una página que acceda
 directamente desde el navegador con una clave pública.
 
-## Conexión pública de Supabase
+## Conexiones de Supabase
 
-Se reutiliza el proyecto **NEXO Performance**, ID `wkgatoyuddpmvsjrugor`, de la
-organización existente **Pablo Martínez Ferro**. Está en la región europea
-`eu-west-3` y el plan es **Free**. No se creó otro proyecto ni se contrató
-un plan de pago. Se conserva su nombre para mantener la app actual conectada.
+La edición de aula usa el proyecto **app-grupo-50**, dentro de **grupo-50**.
+Su URL y su clave publicable están en `assets/config.mjs`.
+
+El proyecto original **NEXO Performance**, ID `wkgatoyuddpmvsjrugor`, está en
+la organización **Pablo Martínez Ferro**, en `eu-west-3` y en el plan **Free**.
+Es el proyecto al que corresponden las comprobaciones del 31/10/2026.
 
 - Project URL: `https://wkgatoyuddpmvsjrugor.supabase.co`.
 - Publishable key activa: `sb_publishable_m-aFeMCCQFRmJRpk-cHlyw_Q5hINc6n`.
@@ -113,6 +119,5 @@ un plan de pago. Se conserva su nombre para mantener la app actual conectada.
 Esta clave publicable identifica el proyecto y puede estar en documentación
 o código de navegador. No es una contraseña ni permite acceder a las seis
 tablas con sus permisos actuales. Una petición de prueba sin usuario obtuvo
-HTTP 401 / PostgreSQL 42501, como corresponde al acceso directo denegado.
-La app sigue utilizando su servidor privado; anotar estos datos no cambia
-su autenticación ni publica una versión en Cloudflare.
+HTTP 401 / PostgreSQL 42501. Esa comprobación corresponde al proyecto
+original, cuyo acceso a datos se realiza a través de su servidor privado.
