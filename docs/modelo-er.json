@@ -12,8 +12,8 @@
       "clave": [
         "id_deportista"
       ],
-      "x": 185,
-      "y": 110,
+      "x": 205,
+      "y": 910,
       "foranea": []
     },
     {
@@ -28,8 +28,8 @@
       "clave": [
         "id_test"
       ],
-      "x": 855,
-      "y": 110,
+      "x": 1040,
+      "y": 55,
       "foranea": []
     },
     {
@@ -46,11 +46,15 @@
       "clave": [
         "id_protocolo"
       ],
-      "x": 855,
-      "y": 400,
+      "x": 1040,
+      "y": 290,
       "foranea": [
         "id_test"
-      ]
+      ],
+      "ab": {
+        "dx": 84,
+        "dy": 8
+      }
     },
     {
       "id": "e4",
@@ -66,12 +70,16 @@
       "clave": [
         "id_evaluacion"
       ],
-      "x": 185,
-      "y": 400,
+      "x": 1040,
+      "y": 610,
       "foranea": [
         "id_deportista",
         "id_protocolo"
-      ]
+      ],
+      "ab": {
+        "dx": 84,
+        "dy": 8
+      }
     },
     {
       "id": "e5",
@@ -88,8 +96,8 @@
       "clave": [
         "id_metrica"
       ],
-      "x": 855,
-      "y": 690,
+      "x": 1510,
+      "y": 290,
       "foranea": [
         "id_protocolo"
       ]
@@ -109,11 +117,98 @@
       "clave": [
         "id_medicion"
       ],
-      "x": 185,
-      "y": 690,
+      "x": 1510,
+      "y": 610,
       "foranea": [
         "id_evaluacion",
         "id_metrica"
+      ]
+    },
+    {
+      "id": "e7",
+      "nombre": "SESION",
+      "atributos": [
+        "id_sesion",
+        "nombre",
+        "fecha_inicio",
+        "minutos_disponibles",
+        "evaluadores_disponibles",
+        "estado"
+      ],
+      "clave": [
+        "id_sesion"
+      ],
+      "x": 205,
+      "y": 290,
+      "foranea": [],
+      "ab": {
+        "dx": 0,
+        "dy": 12
+      }
+    },
+    {
+      "id": "e8",
+      "nombre": "PARTICIPACION",
+      "atributos": [
+        "id_participacion",
+        "estado_asistencia",
+        "id_sesion",
+        "id_deportista"
+      ],
+      "clave": [
+        "id_participacion"
+      ],
+      "x": 205,
+      "y": 610,
+      "foranea": [
+        "id_sesion",
+        "id_deportista"
+      ]
+    },
+    {
+      "id": "e9",
+      "nombre": "ESTACION",
+      "atributos": [
+        "id_estacion",
+        "nombre",
+        "material",
+        "puestos_operativos",
+        "minutos_por_deportista",
+        "orden",
+        "descanso_minimo",
+        "id_sesion",
+        "id_protocolo"
+      ],
+      "clave": [
+        "id_estacion"
+      ],
+      "x": 620,
+      "y": 290,
+      "foranea": [
+        "id_sesion",
+        "id_protocolo"
+      ]
+    },
+    {
+      "id": "e10",
+      "nombre": "TURNO",
+      "atributos": [
+        "id_turno",
+        "inicio_previsto",
+        "fin_previsto",
+        "numero_puesto",
+        "estado",
+        "id_participacion",
+        "id_estacion"
+      ],
+      "clave": [
+        "id_turno"
+      ],
+      "x": 620,
+      "y": 610,
+      "foranea": [
+        "id_participacion",
+        "id_estacion"
       ]
     }
   ],
@@ -122,8 +217,8 @@
       "id": "r1",
       "nombre": "TIENE ASIGNADA",
       "atributos": [],
-      "x": 185,
-      "y": 255,
+      "x": 1040,
+      "y": 910,
       "conexiones": [
         {
           "entidad": "e1",
@@ -143,8 +238,8 @@
       "id": "r2",
       "nombre": "TIENE VERSIONES",
       "atributos": [],
-      "x": 855,
-      "y": 255,
+      "x": 1040,
+      "y": 204,
       "conexiones": [
         {
           "entidad": "e2",
@@ -164,8 +259,8 @@
       "id": "r3",
       "nombre": "SE REALIZA SEGÚN",
       "atributos": [],
-      "x": 520,
-      "y": 400,
+      "x": 1011,
+      "y": 523,
       "conexiones": [
         {
           "entidad": "e3",
@@ -185,8 +280,8 @@
       "id": "r4",
       "nombre": "DEFINE",
       "atributos": [],
-      "x": 855,
-      "y": 545,
+      "x": 1275,
+      "y": 290,
       "conexiones": [
         {
           "entidad": "e3",
@@ -206,8 +301,8 @@
       "id": "r5",
       "nombre": "PRODUCE",
       "atributos": [],
-      "x": 185,
-      "y": 545,
+      "x": 1275,
+      "y": 610,
       "conexiones": [
         {
           "entidad": "e4",
@@ -227,8 +322,8 @@
       "id": "r6",
       "nombre": "EXPRESA",
       "atributos": [],
-      "x": 520,
-      "y": 690,
+      "x": 1510,
+      "y": 512,
       "conexiones": [
         {
           "entidad": "e5",
@@ -243,6 +338,161 @@
       ],
       "clave": [],
       "foranea": []
+    },
+    {
+      "id": "r7",
+      "nombre": "INCLUYE",
+      "atributos": [],
+      "x": 205,
+      "y": 510,
+      "conexiones": [
+        {
+          "entidad": "e7",
+          "cardinalidad": "1",
+          "obligatoria": false
+        },
+        {
+          "entidad": "e8",
+          "cardinalidad": "N",
+          "obligatoria": true
+        }
+      ],
+      "clave": [],
+      "foranea": []
+    },
+    {
+      "id": "r8",
+      "nombre": "FIGURA EN",
+      "atributos": [],
+      "x": 205,
+      "y": 803,
+      "conexiones": [
+        {
+          "entidad": "e1",
+          "cardinalidad": "1",
+          "obligatoria": false
+        },
+        {
+          "entidad": "e8",
+          "cardinalidad": "N",
+          "obligatoria": true
+        }
+      ],
+      "clave": [],
+      "foranea": []
+    },
+    {
+      "id": "r9",
+      "nombre": "ORGANIZA",
+      "atributos": [],
+      "x": 421,
+      "y": 290,
+      "conexiones": [
+        {
+          "entidad": "e7",
+          "cardinalidad": "1",
+          "obligatoria": false
+        },
+        {
+          "entidad": "e9",
+          "cardinalidad": "N",
+          "obligatoria": true
+        }
+      ],
+      "clave": [],
+      "foranea": []
+    },
+    {
+      "id": "r10",
+      "nombre": "SE APLICA EN",
+      "atributos": [],
+      "x": 855,
+      "y": 290,
+      "conexiones": [
+        {
+          "entidad": "e3",
+          "cardinalidad": "1",
+          "obligatoria": false
+        },
+        {
+          "entidad": "e9",
+          "cardinalidad": "N",
+          "obligatoria": true
+        }
+      ],
+      "clave": [],
+      "foranea": []
+    },
+    {
+      "id": "r11",
+      "nombre": "RECIBE",
+      "atributos": [],
+      "x": 412,
+      "y": 610,
+      "conexiones": [
+        {
+          "entidad": "e8",
+          "cardinalidad": "1",
+          "obligatoria": false
+        },
+        {
+          "entidad": "e10",
+          "cardinalidad": "N",
+          "obligatoria": true
+        }
+      ],
+      "clave": [],
+      "foranea": []
+    },
+    {
+      "id": "r12",
+      "nombre": "OFRECE",
+      "atributos": [],
+      "x": 620,
+      "y": 531,
+      "conexiones": [
+        {
+          "entidad": "e9",
+          "cardinalidad": "1",
+          "obligatoria": false
+        },
+        {
+          "entidad": "e10",
+          "cardinalidad": "N",
+          "obligatoria": true
+        }
+      ],
+      "clave": [],
+      "foranea": []
+    },
+    {
+      "id": "r13",
+      "nombre": "SE REGISTRA COMO",
+      "atributos": [
+        "id_turno",
+        "id_evaluacion"
+      ],
+      "x": 830,
+      "y": 610,
+      "conexiones": [
+        {
+          "entidad": "e10",
+          "cardinalidad": "1",
+          "obligatoria": false
+        },
+        {
+          "entidad": "e4",
+          "cardinalidad": "1",
+          "obligatoria": false
+        }
+      ],
+      "clave": [
+        "id_turno"
+      ],
+      "foranea": [
+        "id_turno",
+        "id_evaluacion"
+      ]
     }
   ]
 }

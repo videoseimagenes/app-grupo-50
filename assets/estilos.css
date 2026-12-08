@@ -83,6 +83,30 @@ legend { padding-inline: 5px; font-size: .84rem; font-weight: 720; }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .message { font-size: .86rem; color: #8d302b; }
 
+.section-nav { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 20px; }
+.section-nav button { color: var(--green); background: transparent; }
+.section-nav button[aria-pressed="true"] { border-color: #b7cdbb; background: #e8f1e7; }
+.section-nav + div .hero, #vista-planificador .hero { padding-top: 22px; }
+.plan-actions { display: flex; align-items: end; flex-wrap: wrap; gap: 8px; }
+.plan-sesion { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; }
+.plan-sesion h2 { font-size: 1.25rem; }
+.plan-panel { margin-bottom: 14px; padding: 18px; }
+.plan-form { display: grid; gap: 14px; }
+.plan-form > button { justify-self: start; }
+.plan-campos, .plan-lista { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 10px 14px; }
+.plan-lista label { display: flex; align-items: center; padding: 5px 0; gap: 8px; }
+.plan-lista input { flex: 0 0 16px; width: 16px; min-height: 16px; accent-color: var(--green); }
+.plan-totales { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 10px; margin: 0 0 14px; }
+.plan-totales > div { min-width: 0; padding: 10px 13px; font-size: .82rem; color: var(--muted); }
+.plan-totales strong { display: block; color: var(--ink); font-size: 1.65rem; font-variant-numeric: tabular-nums; }
+.plan-totales [data-estado="pendiente"] { background: #fff8df; border-color: #e6d49c; }
+#plan-control > summary { cursor: pointer; color: var(--green); font-weight: 750; }
+#plan-control[open] > summary { margin-bottom: 15px; }
+.plan-tabla td:nth-child(3) { min-width: 145px; font-variant-numeric: tabular-nums; }
+.plan-tabla tr[data-estado="en_curso"] { background: #edf4e9; }
+.plan-tabla tr[data-estado="pendiente"] { color: #594524; }
+.plan-tabla button { min-height: 36px; padding: 5px 9px; white-space: nowrap; }
+
 @media (max-width: 700px) {
   .top-inner, .page { width: calc(100% - 32px); }
   .hero { align-items: start; flex-direction: column; padding-top: 28px; gap: 14px; }
@@ -90,6 +114,7 @@ legend { padding-inline: 5px; font-size: .84rem; font-weight: 720; }
   .result { padding: 11px; }
   th, td { padding-inline: 11px; }
   .section-title, .protocol { padding: 12px; }
+  .plan-panel { padding: 13px; }
 }
 
 @media (max-width: 380px) {

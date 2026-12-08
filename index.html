@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <meta name="description" content="Registra pruebas físicas y compara el progreso con el mismo protocolo.">
+  <meta name="description" content="Organiza sesiones de pruebas físicas y consulta el progreso de cada deportista.">
   <title>NEXO Performance | Evolución deportiva</title>
   <link rel="stylesheet" href="./assets/estilos.css">
   <script type="module" src="./assets/app.mjs"></script>
@@ -21,6 +21,11 @@
   </header>
 
   <main class="page">
+    <nav class="section-nav" aria-label="Secciones de NEXO">
+      <button id="ver-resultados" type="button" aria-controls="vista-resultados" aria-pressed="true">Resultados</button>
+      <button id="ver-planificador" type="button" aria-controls="vista-planificador" aria-pressed="false">Planificar sesión</button>
+    </nav>
+    <div id="vista-resultados">
     <div class="hero">
       <div>
         <h1>Evolución en pruebas físicas</h1>
@@ -83,6 +88,94 @@
         </dl>
       </section>
     </div>
+    </div>
+
+    <section id="vista-planificador" aria-labelledby="tit-plan" hidden>
+      <div class="hero">
+        <div>
+          <h1 id="tit-plan">Planificar sesión</h1>
+          <p>Reparte las pruebas entre los puestos disponibles y reajusta los turnos si cambia la clase.</p>
+        </div>
+        <div class="plan-actions">
+          <button id="plan-ejemplo" type="button" class="primary">Probar con 24 alumnos</button>
+          <button id="plan-nuevo" type="button" class="secondary">Nueva sesión</button>
+        </div>
+      </div>
+      <p id="plan-aviso" class="notice" role="status" hidden></p>
+
+      <section id="plan-archivos" class="panel plan-panel" aria-label="Sesiones del equipo" hidden>
+        <div class="plan-actions">
+          <button id="plan-cargar-lista" type="button" class="secondary">Consultar sesiones guardadas</button>
+          <label id="plan-lista-campo" hidden>Sesión guardada <select id="plan-lista"></select></label>
+          <button id="plan-abrir" type="button" class="secondary" hidden>Abrir sesión</button>
+        </div>
+      </section>
+
+      <form id="plan-config" class="panel plan-panel plan-form" hidden>
+        <h2>Preparar la sesión</h2>
+        <div class="plan-campos">
+          <label>Nombre de la sesión <input name="nombre" maxlength="80" required></label>
+          <label>Fecha y hora de inicio <input type="datetime-local" name="fecha" required></label>
+          <label>Minutos disponibles <input type="number" name="minutos" value="50" min="1" max="1440" required></label>
+          <label>Evaluadores disponibles <input type="number" name="evaluadores" value="2" min="1" max="120" required></label>
+        </div>
+        <fieldset><legend>Deportistas de la sesión</legend><div id="plan-alumnos" class="plan-lista"></div></fieldset>
+        <div id="plan-estaciones" class="plan-form"></div>
+        <div class="plan-actions">
+          <button id="plan-anadir-estacion" type="button" class="secondary">Añadir estación</button>
+          <button type="submit" class="primary">Generar turnos</button>
+        </div>
+      </form>
+
+      <section id="plan-activo" aria-labelledby="plan-titulo-activo" hidden>
+        <header class="panel plan-panel plan-sesion">
+          <div>
+            <h2 id="plan-titulo-activo" tabindex="-1"></h2>
+            <p id="plan-contexto" class="muted"></p>
+          </div>
+          <div class="plan-actions">
+            <button id="plan-averia" type="button" class="secondary" hidden>Simular avería en el minuto 15</button>
+            <button id="plan-guardar" type="button" class="secondary" hidden>Guardar sesión</button>
+          </div>
+        </header>
+        <div id="plan-totales" class="plan-totales" aria-label="Resumen de turnos" aria-live="polite"></div>
+        <p id="plan-pendientes" class="notice" hidden></p>
+
+        <details id="plan-control" class="panel plan-panel">
+          <summary>Reajustar la sesión</summary>
+          <form id="plan-reajuste" class="plan-form">
+            <div class="plan-campos">
+              <label>Minuto actual <input type="number" name="minuto" min="0" max="1440" required></label>
+              <label>Minutos totales de clase <input type="number" name="minutos" min="1" max="1440" required></label>
+              <label>Evaluadores disponibles <input type="number" name="evaluadores" min="0" max="120" required></label>
+            </div>
+            <fieldset><legend>Puestos operativos</legend><div id="plan-puestos" class="plan-campos"></div></fieldset>
+            <fieldset><legend>Deportistas presentes</legend><div id="plan-asistencia" class="plan-lista"></div></fieldset>
+            <button type="submit" class="primary">Recalcular turnos</button>
+          </form>
+        </details>
+
+        <section class="panel history" aria-labelledby="plan-titulo-turnos">
+          <div class="section-title plan-sesion">
+            <h2 id="plan-titulo-turnos">Turnos de la sesión</h2>
+            <label>Mostrar <select id="plan-filtro" aria-label="Mostrar">
+              <option value="todos">Todos los turnos</option>
+              <option value="previsto">Programados</option>
+              <option value="en_curso">En marcha</option>
+              <option value="terminado">Terminados</option>
+              <option value="pendiente">Pendientes</option>
+              <option value="ausente">Ausentes</option>
+            </select></label>
+          </div>
+          <div class="table-scroll">
+            <table class="plan-tabla">
+              <thead><tr><th scope="col">Deportista</th><th scope="col">Estación</th><th scope="col">Turno</th><th scope="col">Estado</th><th scope="col">Acción</th></tr></thead>
+              <tbody id="plan-filas"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+    </section>
   </main>
 
   <footer class="page footer">
@@ -108,7 +201,7 @@
   <dialog id="sesion" aria-labelledby="titulo-sesion">
     <form id="form-sesion">
       <h2 id="titulo-sesion">Acceso del equipo</h2>
-      <p class="muted">Usa tu cuenta de la demostración para guardar evaluaciones ficticias en Supabase.</p>
+      <p class="muted">Usa tu cuenta del aula para guardar sesiones y evaluaciones ficticias en Supabase.</p>
       <label>Correo <input name="email" type="email" autocomplete="username" required></label>
       <label>Contraseña <input name="password" type="password" autocomplete="current-password" required></label>
       <p id="mensaje-sesion" class="message" role="status" hidden></p>
@@ -118,5 +211,20 @@
       </div>
     </form>
   </dialog>
+
+  <template id="plan-estacion-template">
+    <fieldset class="plan-form">
+      <legend>Estación</legend>
+      <div class="plan-campos">
+        <label>Prueba y versión <select name="protocolo" required></select></label>
+        <label>Nombre de la estación <input name="nombre_estacion" maxlength="80" required></label>
+        <label>Material <input name="material" maxlength="120" required></label>
+        <label>Puestos operativos <input type="number" name="puestos" value="1" min="0" max="120" required></label>
+        <label>Minutos por deportista <input type="number" name="duracion" value="3" min="1" max="1440" required></label>
+        <label>Descanso tras la prueba anterior <input type="number" name="descanso" value="0" min="0" max="1440" required></label>
+      </div>
+      <button type="button" data-quitar-estacion class="link-button">Quitar estación</button>
+    </fieldset>
+  </template>
 </body>
 </html>
