@@ -23,6 +23,7 @@ En **Planificar sesión**, el profesor elige deportistas, pruebas y recursos. NE
 - [002 · Seguridad y permisos del servidor](supabase/migraciones/002_seguridad.sql).
 - [003 · Datos y permisos exclusivos del proyecto de aula](supabase/demo/003_aula.sql).
 - [004 · Sesiones, estaciones y turnos del aula](supabase/demo/004_planificador_sesiones.sql).
+- [005 · Guardar y retomar borradores de sesión](supabase/demo/005_borradores_sesiones.sql).
 - [Explicación de tablas, claves y permisos](docs/guia-tablas-y-seguridad.md).
 - [Comprobaciones del SQL inicial](docs/verificacion-sql.md).
 - [Aplicación y comprobación en el proyecto original de Supabase](docs/aplicacion-supabase.md).

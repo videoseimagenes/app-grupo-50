@@ -59,15 +59,20 @@ export function iniciarVistaPlanificador({ datos, conectado, token, acceder, abr
       $('plan-abrir').hidden = true;
       if (plan?.sesion.revision) {
         plan = undefined;
+        config.hidden = true;
         $('plan-activo').hidden = true;
       }
     }
+    config.inert = ocupado;
+    $('plan-guardar-borrador').hidden = !conectado();
+    $('plan-anadir-estacion').disabled = !opcionesProtocolo(datos()).length;
     $('plan-guardar').hidden = !plan || ejemplo || !conectado();
     $('plan-guardar').disabled = ocupado || !cambiado;
   }
 
-  function bloqueEstacion() {
+  function bloqueEstacion(guardada) {
     const bloque = $('plan-estacion-template').content.firstElementChild.cloneNode(true);
+    bloque.dataset.idEstacion = guardada?.id_estacion ?? crypto.randomUUID();
     const protocolo = bloque.querySelector('select');
     const disponibles = opcionesProtocolo(datos());
     protocolo.replaceChildren(...disponibles.map(([id, nombre, version]) => new Option(nombre + ' · v' + version, id)));
@@ -76,6 +81,14 @@ export function iniciarVistaPlanificador({ datos, conectado, token, acceder, abr
     protocolo.addEventListener('change', () => {
       nombre.value = disponibles.find(([id]) => id === protocolo.value)?.[1] ?? '';
     });
+    if (guardada) {
+      protocolo.value = guardada.id_protocolo;
+      nombre.value = guardada.nombre;
+      bloque.querySelector('[name="material"]').value = guardada.material;
+      bloque.querySelector('[name="puestos"]').value = guardada.puestos_operativos;
+      bloque.querySelector('[name="duracion"]').value = guardada.minutos_por_deportista;
+      bloque.querySelector('[name="descanso"]').value = guardada.descanso_minimo;
+    }
     bloque.querySelector('[data-quitar-estacion]').addEventListener('click', () => {
       bloque.remove();
       actualizarEstaciones();
@@ -87,43 +100,57 @@ export function iniciarVistaPlanificador({ datos, conectado, token, acceder, abr
   function actualizarEstaciones() {
     Array.from(estaciones.children).forEach((bloque, indice) => {
       bloque.querySelector('legend').textContent = 'Estación ' + (indice + 1);
-      bloque.querySelector('[data-quitar-estacion]').hidden = estaciones.childElementCount === 1;
     });
   }
 
-  function abrirConfiguracion() {
-    if (ocupado) return;
+  function abrirConfiguracion(borrador) {
+    plan = borrador ?? {
+      sesion: { id_sesion: crypto.randomUUID(), revision: 0 }, participacion: [], estacion: [], turno: [],
+    };
+    ejemplo = false;
+    cambiado = false;
     aviso('');
     const activos = datos().deportista.filter((d) => d.activo);
-    if (!activos.length || !opcionesProtocolo(datos()).length) {
-      aviso('Hace falta al menos un deportista activo y un protocolo vigente en el catálogo.');
-      return;
-    }
+    const elegidos = new Set(plan.participacion.map((p) => p.id_deportista));
     config.reset();
-    $('plan-alumnos').replaceChildren(...activos.map((d) => casilla('alumno', d.id_deportista, d.alias, true)));
-    const ahora = new Date();
-    config.elements.fecha.value = new Date(ahora.getTime() - ahora.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    $('plan-alumnos').replaceChildren(...activos.map((d) =>
+      casilla('alumno', d.id_deportista, d.alias, elegidos.has(d.id_deportista))));
+    const inicio = borrador ? new Date(plan.sesion.fecha_inicio) : new Date();
+    config.elements.fecha.value = new Date(inicio.getTime() - inicio.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    if (borrador) {
+      config.elements.nombre.value = plan.sesion.nombre;
+      config.elements.minutos.value = plan.sesion.minutos_disponibles;
+      config.elements.evaluadores.value = plan.sesion.evaluadores_disponibles;
+    }
     estaciones.replaceChildren();
-    bloqueEstacion();
+    plan.estacion.forEach(bloqueEstacion);
     config.hidden = false;
     $('plan-activo').hidden = true;
+    actualizarAcceso();
     config.elements.nombre.focus();
   }
 
   function crearPlan(event) {
     event.preventDefault();
+    if (ocupado) return;
     const campos = new FormData(config);
     const alumnos = campos.getAll('alumno');
     const nombre = campos.get('nombre').trim();
-    if (!alumnos.length || !nombre) {
-      aviso('Escribe un nombre y selecciona al menos un deportista.');
+    if (!nombre) {
+      aviso('Escribe un nombre para la sesión.');
       return;
     }
-    const id_sesion = crypto.randomUUID();
+    const guardarBorrador = event.submitter?.id === 'plan-guardar-borrador';
+    if (!guardarBorrador && (!alumnos.length || !estaciones.childElementCount)) {
+      aviso('Añade al menos un deportista y una estación para generar los turnos.');
+      return;
+    }
+    const { id_sesion, revision } = plan.sesion;
+    const participantes = new Map(plan.participacion.map((p) => [p.id_deportista, p]));
     const estacion = Array.from(estaciones.children, (bloque, indice) => {
       const campo = (name) => bloque.querySelector(`[name="${name}"]`).value;
       return {
-        id_estacion: crypto.randomUUID(), id_sesion, orden: indice + 1, id_protocolo: campo('protocolo'),
+        id_estacion: bloque.dataset.idEstacion, id_sesion, orden: indice + 1, id_protocolo: campo('protocolo'),
         nombre: campo('nombre_estacion').trim(), material: campo('material').trim(),
         puestos_operativos: Number(campo('puestos')), minutos_por_deportista: Number(campo('duracion')),
         descanso_minimo: Number(campo('descanso')),
@@ -137,26 +164,38 @@ export function iniciarVistaPlanificador({ datos, conectado, token, acceder, abr
       sesion: {
         id_sesion, nombre, fecha_inicio: new Date(campos.get('fecha')).toISOString(),
         minutos_disponibles: Number(campos.get('minutos')), evaluadores_disponibles: Number(campos.get('evaluadores')),
-        estado: 'borrador', revision: 0,
+        estado: 'borrador', revision,
       },
-      participacion: alumnos.map((id_deportista) => ({
+      participacion: alumnos.map((id_deportista) => participantes.get(id_deportista) ?? ({
         id_participacion: crypto.randomUUID(), id_sesion, id_deportista, estado_asistencia: 'presente',
       })),
       estacion, turno: [],
     };
+    if (guardarBorrador) {
+      plan = nuevo;
+      operar(async (acceso) => {
+        plan = await guardarPlanSupabase(nuevo, acceso);
+        aviso('Borrador guardado. Puedes retomarlo desde Sesiones guardadas.');
+      });
+      return;
+    }
     nuevo.turno = repartirTurnos(nuevo);
-    abrirPlan(nuevo);
+    abrirPlan(nuevo, false, true);
   }
 
-  function abrirPlan(nuevo, simulado = false) {
+  function abrirPlan(nuevo, simulado = false, sinGuardar = !nuevo?.sesion?.revision) {
     if (!nuevo?.sesion) {
       aviso('La sesión seleccionada ya no está disponible.');
+      return;
+    }
+    if (nuevo.sesion.estado === 'borrador' && !nuevo.turno.length) {
+      abrirConfiguracion(nuevo);
       return;
     }
     plan = nuevo;
     ejemplo = simulado;
     simulada = false;
-    cambiado = !nuevo.sesion.revision;
+    cambiado = sinGuardar;
     minuto = minutoDeAvance(plan.turno);
     config.hidden = true;
     $('plan-activo').hidden = false;
@@ -341,8 +380,10 @@ export function iniciarVistaPlanificador({ datos, conectado, token, acceder, abr
 
   $('ver-resultados').addEventListener('click', () => mostrarVista(false));
   $('ver-planificador').addEventListener('click', () => mostrarVista(true));
-  $('plan-nuevo').addEventListener('click', abrirConfiguracion);
-  $('plan-anadir-estacion').addEventListener('click', bloqueEstacion);
+  $('plan-nuevo').addEventListener('click', () => {
+    if (!ocupado) abrirConfiguracion();
+  });
+  $('plan-anadir-estacion').addEventListener('click', () => bloqueEstacion());
   config.addEventListener('submit', crearPlan);
   formularioReajuste.addEventListener('submit', recalcular);
   $('plan-filtro').addEventListener('change', pintarTurnos);
