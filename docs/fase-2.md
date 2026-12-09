@@ -34,7 +34,11 @@ Por ejemplo, Leo pasa de −1 cm a 1 cm en dos evaluaciones consecutivas con la 
 3. En **Nueva sesión** se pueden elegir deportistas y añadir estaciones. Cada puesto necesita un evaluador mientras se usa. Las estaciones siguen el orden de la ficha y el descanso se cuenta desde la prueba anterior.
 4. En **Reajustar la sesión** indicad el minuto actual y los recursos que quedan. El cálculo reserva los puestos de los turnos en marcha y conserva los turnos terminados.
 
-La simulación usa una lista ficticia en el navegador. El guardado del equipo usa los deportistas y protocolos del catálogo de aula. En ese proyecto, la ampliación [004](../supabase/demo/004_planificador_sesiones.sql) añade `sesion`, `participacion`, `estacion`, `turno` y `turno_evaluacion`. Aplicad ese archivo después de 003 con la aprobación del cambio concreto. Iniciad sesión, guardad una sesión de prueba y volved a abrirla. Al registrar el resultado de un turno en marcha, la evaluación y sus intentos se enlazan al turno en una sola operación. La columna `revision` comprueba si otra ventana guardó una versión más reciente antes de aceptar cambios.
+La simulación usa una lista ficticia en el navegador. El guardado del equipo usa los deportistas y protocolos del catálogo de aula. En ese proyecto, la ampliación [004](../supabase/demo/004_planificador_sesiones.sql) añade `sesion`, `participacion`, `estacion`, `turno` y `turno_evaluacion`. La ampliación [005](../supabase/demo/005_borradores_sesiones.sql) permite guardar borradores. Aplicad ambas en ese orden después de 003.
+
+Con el acceso del equipo, abrid **Nueva sesión**, ponedle un nombre y pulsad **Guardar borrador**. Podéis guardar con cero deportistas, cero estaciones y cero turnos. Para continuar, usad **Consultar sesiones guardadas → Abrir sesión**, completad lo que falte y pulsad **Generar turnos → Guardar sesión**. Para generar el horario hace falta al menos un deportista y una estación.
+
+Al registrar el resultado de un turno en marcha, la evaluación y sus intentos se enlazan al turno en una sola operación. La columna `revision` comprueba si otra ventana guardó una versión más reciente antes de aceptar cambios.
 
 El [JSON de planificación](modelo-er.json) incluye diez entidades y trece correspondencias. En el Editor E-R, **Abrir archivo → Ajustar** muestra el dibujo entero. Los minutos de los turnos se cuentan desde la hora de inicio de la clase.
 
