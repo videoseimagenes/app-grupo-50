@@ -39,8 +39,8 @@ async function post(path, body, token) {
   return response.json();
 }
 
-export async function leerSupabase(token) {
-  const data = await post('/rest/v1/rpc/nexo_ec_estado', {}, token);
+export async function leerSupabase() {
+  const data = await post('/rest/v1/rpc/nexo_ec_estado', {});
   if (!validarEstadoEc(data) || !data.deportista.length || !data.test.length) {
     throw new Error('Faltan los datos de aula en Supabase.');
   }
