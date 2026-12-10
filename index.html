@@ -119,7 +119,14 @@
           <label>Minutos disponibles <input type="number" name="minutos" value="50" min="1" max="1440" required></label>
           <label>Evaluadores disponibles <input type="number" name="evaluadores" value="2" min="1" max="120" required></label>
         </div>
-        <fieldset><legend>Deportistas de la sesión</legend><div id="plan-alumnos" class="plan-lista"></div></fieldset>
+        <fieldset class="plan-form">
+          <legend>Deportistas de la sesión</legend>
+          <div id="plan-alumnos" class="plan-lista"></div>
+          <div class="plan-actions">
+            <label>Nombre o alias <input id="plan-alias-deportista" maxlength="160" autocomplete="off"></label>
+            <button type="button" class="secondary" id="plan-anadir-deportista">Añadir deportista</button>
+          </div>
+        </fieldset>
         <div id="plan-estaciones" class="plan-form"></div>
         <div class="plan-actions">
           <button id="plan-anadir-estacion" type="button" class="secondary">Añadir estación</button>

@@ -10,6 +10,7 @@ const dia = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', y
 const fechaHoy = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' });
 const maxIntentos = 5;
 let datos = cargarLocal();
+let datosPublicos = datos;
 let remoto = false;
 let token = '';
 let contexto;
@@ -134,7 +135,8 @@ function abrirRegistro(serie, turno) {
 function abrirResultadoPlanificado(plan, turno, alGuardar) {
   const participacion = plan.participacion.find((p) => p.id_participacion === turno.id_participacion);
   const estacion = plan.estacion.find((e) => e.id_estacion === turno.id_estacion);
-  const deportista = datos.deportista.find((d) => d.id_deportista === participacion?.id_deportista);
+  const deportista = datos.deportista.find((d) => d.id_deportista === participacion?.id_deportista)
+    ?? (participacion?.alias && { id_deportista: participacion.id_deportista, alias: participacion.alias, activo: true });
   const protocolo = datos.protocolo.find((p) => p.id_protocolo === estacion?.id_protocolo);
   const test = datos.test.find((t) => t.id_test === protocolo?.id_test);
   const metricas = datos.metrica.filter((m) => m.id_protocolo === protocolo?.id_protocolo && m.obligatoria);
@@ -195,10 +197,15 @@ async function guardar(event) {
 }
 
 async function recargar() {
+  const acceso = token;
   $('recargar').disabled = true;
   try {
-    datos = await leerSupabase();
-    actualizar();
+    const estado = await leerSupabase(acceso);
+    if (!acceso) datosPublicos = estado;
+    if (acceso === token) {
+      datos = estado;
+      actualizar();
+    }
     return true;
   } catch {
     mensaje('aviso', 'No se ha podido actualizar desde Supabase.');
@@ -211,6 +218,7 @@ async function recargar() {
 function abrirSesion() {
   if (token) {
     token = '';
+    datos = datosPublicos;
     actualizar();
     return;
   }
@@ -228,6 +236,7 @@ async function entrar(event) {
     token = await iniciarSesion(form.get('email'), form.get('password'));
     $('sesion').close();
     actualizar();
+    await recargar();
     mensaje('aviso', 'Sesión iniciada. Puedes registrar evaluaciones de la demostración.');
   } catch (error) {
     mensaje('mensaje-sesion', error.status === 400 ? 'Revisa el correo y la contraseña de la cuenta del equipo.' : error.message);
@@ -259,7 +268,7 @@ $('recargar').addEventListener('click', async () => { if (await recargar()) mens
 
 if (configurado) {
   try {
-    datos = await leerSupabase();
+    datos = datosPublicos = await leerSupabase();
     remoto = true;
   } catch {
     mensaje('aviso', 'Supabase no está disponible. Se muestran los ejemplos de este navegador.');

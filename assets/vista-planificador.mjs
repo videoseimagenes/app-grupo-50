@@ -43,6 +43,10 @@ export function iniciarVistaPlanificador({ datos, conectado, token, acceder, abr
   const formularioReajuste = $('plan-reajuste');
   const estaciones = $('plan-estaciones');
   const cuerpo = $('plan-filas');
+  const listaAlumnos = $('plan-alumnos');
+  const campoAlias = $('plan-alias-deportista');
+  const altas = new Map();
+  let accesoAnterior = '';
 
   function mostrarVista(planificando) {
     $('vista-resultados').hidden = planificando;
@@ -52,6 +56,21 @@ export function iniciarVistaPlanificador({ datos, conectado, token, acceder, abr
   }
 
   function actualizarAcceso() {
+    if (accesoAnterior && !token()) {
+      plan = undefined;
+      config.reset();
+      listaAlumnos.replaceChildren();
+      $('plan-lista').replaceChildren();
+      $('plan-asistencia').replaceChildren();
+      cuerpo.replaceChildren();
+      $('plan-titulo-activo').textContent = '';
+      altas.clear();
+      config.hidden = true;
+      $('plan-activo').hidden = true;
+      aviso('');
+    }
+    accesoAnterior = token();
+    $('cuenta').disabled = ocupado;
     $('plan-archivos').hidden = !conectado();
     $('plan-cargar-lista').textContent = token() ? 'Consultar sesiones guardadas' : 'Acceso del equipo';
     if (!token()) {
@@ -110,11 +129,15 @@ export function iniciarVistaPlanificador({ datos, conectado, token, acceder, abr
     ejemplo = false;
     cambiado = false;
     aviso('');
-    const activos = datos().deportista.filter((d) => d.activo);
+    altas.clear();
+    const activos = new Map(datos().deportista.filter((d) => d.activo).map((d) => [d.id_deportista, d.alias]));
+    for (const p of plan.participacion) {
+      if (p.alias && !activos.has(p.id_deportista)) activos.set(p.id_deportista, p.alias);
+    }
     const elegidos = new Set(plan.participacion.map((p) => p.id_deportista));
     config.reset();
-    $('plan-alumnos').replaceChildren(...activos.map((d) =>
-      casilla('alumno', d.id_deportista, d.alias, elegidos.has(d.id_deportista))));
+    listaAlumnos.replaceChildren(...Array.from(activos, ([id, alias]) =>
+      casilla('alumno', id, alias, elegidos.has(id))));
     const inicio = borrador ? new Date(plan.sesion.fecha_inicio) : new Date();
     config.elements.fecha.value = new Date(inicio.getTime() - inicio.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
     if (borrador) {
@@ -130,9 +153,26 @@ export function iniciarVistaPlanificador({ datos, conectado, token, acceder, abr
     config.elements.nombre.focus();
   }
 
+  function anadirDeportista() {
+    if (ocupado || config.hidden) return;
+    const alias = campoAlias.value.trim();
+    if (!alias || Array.from(alias).length > 160) {
+      aviso('Escribe un nombre o alias de hasta 160 caracteres.');
+      campoAlias.focus();
+      return;
+    }
+    const id = 'aula-dep-' + crypto.randomUUID();
+    altas.set(id, alias);
+    listaAlumnos.append(casilla('alumno', id, alias, true));
+    campoAlias.value = '';
+    campoAlias.focus();
+    aviso(`Se añadió a ${alias} a la sesión.`);
+  }
+
   function crearPlan(event) {
     event.preventDefault();
     if (ocupado) return;
+    if (campoAlias.value.trim()) anadirDeportista();
     const campos = new FormData(config);
     const alumnos = campos.getAll('alumno');
     const nombre = campos.get('nombre').trim();
@@ -168,6 +208,7 @@ export function iniciarVistaPlanificador({ datos, conectado, token, acceder, abr
       },
       participacion: alumnos.map((id_deportista) => participantes.get(id_deportista) ?? ({
         id_participacion: crypto.randomUUID(), id_sesion, id_deportista, estado_asistencia: 'presente',
+        ...(altas.has(id_deportista) ? { alias: altas.get(id_deportista) } : {}),
       })),
       estacion, turno: [],
     };
@@ -384,6 +425,12 @@ export function iniciarVistaPlanificador({ datos, conectado, token, acceder, abr
     if (!ocupado) abrirConfiguracion();
   });
   $('plan-anadir-estacion').addEventListener('click', () => bloqueEstacion());
+  $('plan-anadir-deportista').addEventListener('click', anadirDeportista);
+  campoAlias.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' || event.isComposing) return;
+    event.preventDefault();
+    anadirDeportista();
+  });
   config.addEventListener('submit', crearPlan);
   formularioReajuste.addEventListener('submit', recalcular);
   $('plan-filtro').addEventListener('change', pintarTurnos);
