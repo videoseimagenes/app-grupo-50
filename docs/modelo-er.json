@@ -171,6 +171,7 @@
       "atributos": [
         "id_estacion",
         "nombre",
+        "objetivo",
         "material",
         "puestos_operativos",
         "minutos_por_deportista",

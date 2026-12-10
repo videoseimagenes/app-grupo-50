@@ -84,6 +84,7 @@ export function iniciarVistaPlanificador({ datos, conectado, token, acceder, abr
     if (guardada) {
       protocolo.value = guardada.id_protocolo;
       nombre.value = guardada.nombre;
+      bloque.querySelector('[name="objetivo"]').value = guardada.objetivo ?? '';
       bloque.querySelector('[name="material"]').value = guardada.material;
       bloque.querySelector('[name="puestos"]').value = guardada.puestos_operativos;
       bloque.querySelector('[name="duracion"]').value = guardada.minutos_por_deportista;
@@ -151,7 +152,7 @@ export function iniciarVistaPlanificador({ datos, conectado, token, acceder, abr
       const campo = (name) => bloque.querySelector(`[name="${name}"]`).value;
       return {
         id_estacion: bloque.dataset.idEstacion, id_sesion, orden: indice + 1, id_protocolo: campo('protocolo'),
-        nombre: campo('nombre_estacion').trim(), material: campo('material').trim(),
+        nombre: campo('nombre_estacion').trim(), objetivo: campo('objetivo').trim(), material: campo('material').trim(),
         puestos_operativos: Number(campo('puestos')), minutos_por_deportista: Number(campo('duracion')),
         descanso_minimo: Number(campo('descanso')),
       };
