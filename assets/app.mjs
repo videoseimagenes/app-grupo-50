@@ -1,5 +1,6 @@
 import { validarPeticionEc } from './ec-contract.mjs';
 import { comparar, lados } from './progreso.mjs';
+import { crearGraficaHistorial } from './grafica-historial.mjs';
 import { configurado, cargarLocal, guardarLocal, leerSupabase, iniciarSesion, registrarSupabase, registrarTurnoSupabase } from './repositorio.mjs';
 import { iniciarVistaPlanificador } from './vista-planificador.mjs';
 
@@ -9,6 +10,7 @@ const numero = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 6 });
 const dia = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 const fechaHoy = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' });
 const maxIntentos = 5;
+const dibujarHistorial = crearGraficaHistorial($('grafica-evaluaciones'));
 let datos = cargarLocal();
 let remoto = false;
 let token = '';
@@ -77,17 +79,17 @@ function ponerResumen({ ultima, anterior, diferencia, tendencia, filas }, metric
   $('detalle-cambio').textContent = tendencia ? etiquetas[tendencia] : compara ? 'Hacen falta dos evaluaciones de la misma serie.' : 'Esta métrica se muestra sin comparar.';
   $('criterio').textContent = compara
     ? `Se usa el mejor intento de cada evaluación. ${metrica.sentido_mejora === 'mayor' ? 'Un valor más alto es mejor.' : 'Un valor más bajo es mejor.'}`
-    : 'Cada fila reúne los intentos guardados el día de una evaluación.';
+    : 'Se muestran los intentos guardados en cada evaluación.';
   $('cabecera-resultado').textContent = compara ? 'Mejor intento' : 'Resultado';
+  const leyenda = `${metrica?.nombre || 'Resultado'}${unidad ? ` (${unidad})` : ''}`;
+  $('grafica-leyenda').textContent = leyenda;
+  $('grafica-historial').hidden = !filas.length;
+  $('historial-vacio').hidden = Boolean(filas.length);
+  $('historial-detalle').hidden = !filas.length;
+  dibujarHistorial(filas, leyenda);
 
   const cuerpo = $('filas');
   cuerpo.replaceChildren();
-  if (!filas.length) {
-    const celda = cuerpo.insertRow().insertCell();
-    celda.colSpan = 3;
-    celda.textContent = 'Todavía no hay resultados para esta combinación.';
-    return;
-  }
   for (const fila of filas) {
     const tr = cuerpo.insertRow();
     tr.insertCell().textContent = mostrarFecha(fila);

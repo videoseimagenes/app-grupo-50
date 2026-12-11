@@ -67,16 +67,24 @@
         <div class="section-title">
           <div>
             <h2 id="titulo-historial">Historial de evaluaciones</h2>
-            <p id="criterio">Cada fila reúne los intentos guardados el día de una evaluación.</p>
+            <p id="criterio">Evolución por fecha de evaluación.</p>
           </div>
           <button type="button" id="recargar" class="secondary" hidden>Actualizar</button>
         </div>
-        <div class="table-scroll">
-          <table>
-            <thead><tr><th scope="col">Día de la prueba</th><th scope="col">Intentos</th><th scope="col" id="cabecera-resultado">Resultado</th></tr></thead>
-            <tbody id="filas"></tbody>
-          </table>
-        </div>
+        <figure id="grafica-historial" class="history-chart" aria-labelledby="grafica-leyenda" hidden>
+          <figcaption id="grafica-leyenda"></figcaption>
+          <canvas id="grafica-evaluaciones" role="img"></canvas>
+        </figure>
+        <p id="historial-vacio" class="history-empty" role="status" hidden>Todavía no hay resultados para esta combinación.</p>
+        <details id="historial-detalle" class="history-detail" hidden>
+          <summary>Ver fechas e intentos</summary>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th scope="col">Día de la prueba</th><th scope="col">Intentos</th><th scope="col" id="cabecera-resultado">Resultado</th></tr></thead>
+              <tbody id="filas"></tbody>
+            </table>
+          </div>
+        </details>
       </section>
 
       <section class="panel protocol" aria-labelledby="titulo-protocolo">
