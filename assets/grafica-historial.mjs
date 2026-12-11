@@ -89,7 +89,7 @@ export function crearGraficaHistorial(canvas) {
       valores: mejor === null ? valores : [mejor],
       comparada: mejor !== null,
     }));
-    canvas.setAttribute('aria-label', `Evolución de ${nombre}. ${serie.length} evaluaciones, de la más antigua a la más reciente. Consulta «Ver fechas e intentos» para los valores exactos.`);
+    canvas.setAttribute('aria-label', `Evolución de ${nombre}. ${serie.length === 1 ? 'Una evaluación.' : `${serie.length} evaluaciones, de la más antigua a la más reciente.`} Consulta «Ver fechas e intentos» para los valores exactos.`);
     dibujar();
   };
 }
